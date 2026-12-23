@@ -1,14 +1,14 @@
 # futures-exam-quiz-app
 
-A clean, zero-dependency **HTML/CSS/JavaScript** quiz web app for **期貨交易理論與實務 (Taiwan Futures Exam)** prep — featuring Practice Mode, Mock Exam Mode, and a `localStorage` Mistake Book.
+A clean, zero-dependency **HTML/CSS/JavaScript** quiz web app — built as a **lightweight demo prototype** for **期貨交易理論與實務 (Taiwan Futures Exam)** prep — featuring Practice Mode, Mock Exam Mode, and a `localStorage` Mistake Book.
 
-> **Content Note:** This public demo ships with **original concept questions** only (no copyrighted or official exam bank text). You can easily swap in your own structured question array.
+> **Content Note:** This public demo prototype ships with **original concept questions** only (no copyrighted or official exam bank text). You can easily swap in your own structured question array.
 
 ---
 
 ## 1. What It Is
 
-A responsive single-page quiz tool designed for fast self-testing on desktop or mobile (including iPad via GitHub Pages).
+A responsive single-page **lightweight demo prototype** designed for fast self-testing on desktop or mobile (including iPad via GitHub Pages).
 
 - **Practice Mode:** Browse questions by topic with immediate explanations.
 - **Mock Exam Mode:** Randomized 5-question quiz with final score summary.
