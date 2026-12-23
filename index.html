@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>期貨交易理論與實務 — 刷題練習工具 (Demo)</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --text: #1b2430;
+      --muted: #5a6778;
+      --primary: #1f4e78;
+      --primary-hover: #163a5a;
+      --ok: #1b7f4b;
+      --ok-bg: #e7f6ee;
+      --bad: #b42318;
+      --bad-bg: #fdecec;
+      --border: #d8e0ea;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 20px 16px 48px;
+    }
+    .container { max-width: 760px; margin: 0 auto; }
+    header { margin-bottom: 18px; }
+    h1 { font-size: 1.45rem; margin: 0 0 6px; }
+    .subtitle { color: var(--muted); font-size: 0.92rem; margin: 0; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 18px 0;
+    }
+    button.tab, button.btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+    button.tab.active, button.btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    button.btn-primary:hover { background: var(--primary-hover); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(27, 36, 48, 0.04);
+    }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .badge {
+      background: #e8eef5;
+      color: var(--primary);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .question { font-size: 1.06rem; font-weight: 600; margin: 0 0 14px; }
+    .options { display: grid; gap: 10px; }
+    .opt {
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: background 0.15s;
+    }
+    .opt:hover:not(:disabled) { background: #f0f4f8; }
+    .opt.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 600; }
+    .opt.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+    .explain {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f5f7fa;
+      border-left: 4px solid var(--primary);
+      font-size: 0.9rem;
+    }
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      gap: 10px;
+    }
+    .note {
+      margin-top: 18px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>期貨交易理論與實務 — 刷題練習工具 (Demo)</h1>
+      <p class="subtitle">支援練習模式、模擬測驗與自動錯題本（localStorage）。內建為原創觀念示範題。</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" data-mode="practice">練習模式</button>
+      <button class="tab" data-mode="exam">模擬測驗 (5 題)</button>
+      <button class="tab" data-mode="mistakes">錯題本 (<span id="mistakeCount">0</span>)</button>
+    </div>
+
+    <main id="app" class="card"></main>
+
+    <p class="note">此公開 Demo 僅含原創觀念題以示範功能；可自行替換資料陣列匯入完整題庫。</p>
+  </div>
+
+  <script>
+    const SAMPLE_QUESTIONS = [
+      {
+        id: "F01",
+        topic: "保證金制度",
+        q: "當期貨帳戶的權益數低於維持保證金時，投資人收到追繳通知後，通常須補繳至哪個金額？",
+        options: ["維持保證金", "原始保證金", "結算保證金", "契約總價值"],
+        answer: 1,
+        explain: "一般期貨追繳通知要求將帳戶權益數補足至「原始保證金」水準，而非僅補到維持保證金。"
+      },
+      {
+        id: "F02",
+        topic: "避險策略",
+        q: "持有現貨部位（例如股票投資組合）的投資人，若擔心短期下跌，最適合採取哪種期貨操作避險？",
+        options: ["買進期貨（多頭避險）", "賣出期貨（空頭避險）", "同時買進與賣出等量期貨", "提高現貨融資槓桿"],
+        answer: 1,
+        explain: "持有現貨怕價格下跌時，應賣出期貨建立空頭避險部位，以期貨獲利抵銷現貨潛在虧損。"
+      },
+      {
+        id: "F03",
+        topic: "基差觀念",
+        q: "期貨市場中，「基差（Basis）」的標準定義為何？",
+        options: ["期貨價格 − 現貨價格", "現貨價格 − 期貨價格", "遠月期貨 − 近月期貨", "結算價 − 開盤價"],
+        answer: 1,
+        explain: "基差 = 現貨價格 − 期貨價格；到期日時基差通常會收斂至接近 0。"
+      },
+      {
+        id: "F04",
+        topic: "逐日結算",
+        q: "期貨交易採取「逐日結算（Mark-to-Market）」的主要目的為何？",
+        options: ["減少交易稅負", "降低違約與信用風險", "消除價格波動", "保證每日都有獲利"],
+        answer: 1,
+        explain: "每日收盤後依結算價計算損益並調整保證金，可及早控管信用風險、降低違約機率。"
+      },
+      {
+        id: "F05",
+        topic: "台指期規格",
+        q: "一般臺股期貨（大台，TX）每跳動 1 點的契約價值為新臺幣多少元？",
+        options: ["50 元", "100 元", "200 元", "500 元"],
+        answer: 2,
+        explain: "大台（TX）每點 200 元，小台（MTX）每點 50 元，微台（TMF）每點 10 元。"
+      },
+      {
+        id: "F06",
+        topic: "選擇權基礎",
+        q: "買進買權（Long Call）的理論最大損失與最大獲利分別為何？",
+        options: ["最大損失無限，最大獲利為權利金", "最大損失為權利金，最大獲利理論無限", "兩者皆無限", "兩者皆固定為履約價"],
+        answer: 1,
+        explain: "買權買方的最大風險僅為已支付的權利金；標的價格上漲空間無上限，理論最大獲利無限。"
+      },
+      {
+        id: "F07",
+        topic: "風險管理",
+        q: "下列何者屬於期貨交易中的「槓桿特性」帶來的結果？",
+        options: ["獲利與虧損幅度皆會被放大", "只會放大獲利，不會放大虧損", "保證不會超過初始投入金額", "流動性必然低於現貨"],
+        answer: 0,
+        explain: "保證金交易具有雙面槓桿效果，會同時放大報酬與虧損波動。"
+      },
+      {
+        id: "F08",
+        topic: "交割方式",
+        q: "臺灣期貨交易所的臺股期貨（TX）到期時採用何種方式交割？",
+        options: ["實物交割", "現金交割", "債券抵充交割", "不須交割直接作廢"],
+        answer: 1,
+        explain: "股價指數期貨無法直接交付一籃子現貨股票，因此採「現金交割」。"
+      }
+    ];
+
+    const STORAGE_KEY = "futures_quiz_mistakes_v1";
+    let mode = "practice";
+    let list = [...SAMPLE_QUESTIONS];
+    let idx = 0;
+    let answered = false;
+    let score = 0;
+
+    function loadMistakes() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+    function saveMistakes(ids) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...new Set(ids)]));
+      document.getElementById("mistakeCount").textContent = loadMistakes().length;
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      document.querySelectorAll(".tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === mode);
+      });
+      idx = 0;
+      answered = false;
+      score = 0;
+      if (mode === "practice") {
+        list = [...SAMPLE_QUESTIONS];
+      } else if (mode === "exam") {
+        list = [...SAMPLE_QUESTIONS].sort(() => Math.random() - 0.5).slice(0, 5);
+      } else {
+        const ids = loadMistakes();
+        list = SAMPLE_QUESTIONS.filter(q => ids.includes(q.id));
+      }
+      render();
+    }
+
+    function render() {
+      document.getElementById("mistakeCount").textContent = loadMistakes().length;
+      const app = document.getElementById("app");
+      if (!list.length) {
+        app.innerHTML = `<p style="margin:0;color:var(--muted);">目前沒有錯題紀錄，繼續保持！可以先到「練習模式」或「模擬測驗」作答。</p>`;
+        return;
+      }
+      if (idx >= list.length) {
+        app.innerHTML = `
+          <h2 style="margin-top:0;">本次測驗完成</h2>
+          <p>得分：<strong>${score} / ${list.length}</strong>（正確率 ${Math.round(score / list.length * 100)}%）</p>
+          <button class="btn btn-primary" onclick="setMode(mode)">再做一次</button>
+        `;
+        return;
+      }
+      const item = list[idx];
+      app.innerHTML = `
+        <div class="meta">
+          <span class="badge">${item.topic}</span>
+          <span>第 ${idx + 1} / ${list.length} 題</span>
+        </div>
+        <p class="question">${item.q}</p>
+        <div class="options">
+          ${item.options.map((opt, i) => `<button class="opt" data-i="${i}">${String.fromCharCode(65 + i)}. ${opt}</button>`).join("")}
+        </div>
+        <div id="explainBox"></div>
+        <div class="actions">
+          <button class="btn" onclick="clearMistakeIfPresent('${item.id}')" style="display:${mode === 'mistakes' ? 'inline-block' : 'none'}">移出錯題本</button>
+          <button class="btn btn-primary" id="nextBtn" style="margin-left:auto;">${idx + 1 === list.length ? '查看結果' : '下一題'}</button>
+        </div>
+      `;
+
+      app.querySelectorAll(".opt").forEach(btn => {
+        btn.addEventListener("click", () => handleAnswer(Number(btn.dataset.i)));
+      });
+      document.getElementById("nextBtn").addEventListener("click", () => {
+        idx += 1;
+        answered = false;
+        render();
+      });
+    }
+
+    function handleAnswer(choice) {
+      if (answered) return;
+      answered = true;
+      const item = list[idx];
+      const buttons = document.querySelectorAll(".opt");
+      buttons.forEach(b => (b.disabled = true));
+      buttons[item.answer].classList.add("correct");
+
+      const mistakes = loadMistakes();
+      if (choice === item.answer) {
+        score += 1;
+        if (mode === "mistakes") {
+          saveMistakes(mistakes.filter(id => id !== item.id));
+        }
+      } else {
+        buttons[choice].classList.add("wrong");
+        saveMistakes([...mistakes, item.id]);
+      }
+
+      document.getElementById("explainBox").innerHTML = `
+        <div class="explain"><strong>解析：</strong>${item.explain}</div>
+      `;
+    }
+
+    window.clearMistakeIfPresent = function (id) {
+      saveMistakes(loadMistakes().filter(x => x !== id));
+      setMode("mistakes");
+    };
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => setMode(btn.dataset.mode));
+    });
+
+    render();
+  </script>
+</body>
+</html>
